@@ -4,8 +4,37 @@
     {
       "name": "duckdash",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "5173", "--directory", "web/visuals_test"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5173",
+        "--directory",
+        "web/visuals_test"
+      ],
       "port": 5173
+    },
+    {
+      "name": "duckdash-app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web/app",
+        "run",
+        "dev"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "duckdash-localbase",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "5175",
+        "--directory",
+        "web/localbase_test"
+      ],
+      "port": 5175
     }
   ]
 }

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuckDash · Group Finder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="groups">
+
+<main>
+<section class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1 id="gfTitle">Splits near <span class="squiggle">Stevens</span></h1>
+        <p id="gfSub"></p>
+      </div>
+      <button class="btn" id="openSplit"><i data-lucide="plus"></i> Start a split</button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="chips" id="gfChips">
+        <button class="chip active" data-f="all">Everything</button>
+        <button class="chip" data-f="meat">Meat</button>
+        <button class="chip" data-f="dairy">Eggs &amp; dairy</button>
+        <button class="chip" data-f="produce">Produce</button>
+        <button class="chip" data-f="pantry">Pantry</button>
+        <button class="chip" data-f="mine">Mine</button>
+      </div>
+      <div class="right">
+        <label class="search" style="min-width:200px"><i data-lucide="search"></i><input id="gfSearch" placeholder="eggs, rice…" aria-label="Search splits"></label>
+        <select class="select" id="gfSpot" aria-label="Pickup near"><option value="any">Pickup: anywhere</option></select>
+        <select class="select" id="gfSort" aria-label="Sort">
+          <option value="soon">Ending soonest</option><option value="cheap">Cheapest per person</option><option value="new">Newest</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="featured"></div>
+
+    <div class="section-label"><h2 id="listTitle">Everything else</h2><span id="count"></span></div>
+    <div class="splits" id="splits"></div>
+  </div>
+</section>
+</main>
+
+<!-- Start a split popup -->
+<div class="modal-bg" id="splitModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head">
+      <div><h2 id="mTitle">Start a split</h2><p>Post what you're buying. People nearby can claim a share.</p></div>
+      <button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <form id="splitForm" novalidate>
+      <div class="modal-body">
+        <div class="field"><label for="sp-item">What are you buying?</label><input id="sp-item" placeholder="Chicken thighs, family pack (10 lb)" maxlength="60"></div>
+        <div class="row2">
+          <div class="field"><label for="sp-store">Store</label><select id="sp-store"></select></div>
+          <div class="field"><label for="sp-cat">Kind of food</label>
+            <select id="sp-cat"><option value="meat">Meat</option><option value="dairy">Eggs &amp; dairy</option><option value="produce">Produce</option><option value="pantry">Pantry</option></select>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="sp-total">Total price</label><input id="sp-total" inputmode="decimal" placeholder="$18.90"><small>Shelf price, before tax</small></div>
+          <div class="field"><label for="sp-ways">Split how many ways?</label>
+            <select id="sp-ways"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+          </div>
+        </div>
+        <div class="field"><label for="sp-share">Each share is about…</label><input id="sp-share" placeholder="2.5 lb" maxlength="20"></div>
+        <div class="row2">
+          <div class="field"><label for="sp-spot">Pickup</label><select id="sp-spot"></select></div>
+          <div class="field"><label for="sp-day">When</label>
+            <div style="display:flex;gap:8px"><select id="sp-day"></select><input type="time" id="sp-time" value="18:30" aria-label="Pickup time" style="width:120px"></div>
+          </div>
+        </div>
+        <div class="calc"><span>Everyone pays</span><span><b id="sp-each">—</b> <span class="muted" id="sp-each-note"></span></span></div>
+        <p class="form-error" id="sp-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn secondary" data-close>Cancel</button>
+        <button type="submit" class="btn">Post it</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/common.js"></script>
+<script src="js/groups.js"></script>
+</body>
+</html>
