@@ -1,0 +1,108 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // Admins: paste the same UIDs as in js/admin-config.js, then publish these rules.
+    function isAdmin() {
+      return signedIn() && request.auth.uid in ['8YJSoHxhxfW3nPnhJ6gOInfJ2cA3'];
+    }
+
+    // The worst words, checked here too so nobody can skip the website's filter.
+    // The full list (with look-alike spellings) is in js/word-filter.js.
+    function cleanName(name) {
+      return name is string && name.size() > 0 && name.size() <= 60
+        && !name.lower().matches('(.*[^a-z])?(fuck|fucker|fucking|shit|bitch|cunt|nigger|nigga|faggot|fag|retard|whore|slut|asshole|porn|rape)([^a-z].*)?');
+    }
+
+    // Any logged-in user can read profiles; you can only create/edit your own.
+    match /users/{userId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && request.auth.uid == userId;
+
+      // Your meal plan, shopping list, kitchen and saved recipes: only you can see or change them.
+      match /kitchen/{docId} {
+        allow read, write: if signedIn() && request.auth.uid == userId;
+      }
+    }
+
+    match /splits/{splitId} {
+      allow read: if signedIn();
+
+      // Post a split as yourself, with a clean name, starting with just you in it.
+      // (Admins can also add splits for others, e.g. the sample data.)
+      allow create: if signedIn() && cleanName(request.resource.data.item) && (
+        isAdmin() || (
+          request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.members == [request.auth.uid]
+        )
+      );
+
+      // Admins can change anything (including members). Everyone else can only join or
+      // report; the owner can also remove people.
+      allow update: if isAdmin() || (signedIn() && (isJoin() || isReport() || isKick()));
+
+      // Admins can delete any split; everyone else only their own.
+      allow delete: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+
+      // Joining: add only yourself, only if there's a spot, only if you weren't removed,
+      // and (if the split has a password) only after the right password was saved in joins/.
+      function isJoin() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return after.diff(before).affectedKeys().hasOnly(['members'])
+          && after.members.hasAll(before.members)
+          && after.members.size() == before.members.size() + 1
+          && request.auth.uid in after.members
+          && !(request.auth.uid in before.members)
+          && after.members.size() <= before.spots
+          && !(request.auth.uid in before.get('kicked', []))
+          && (!before.get('locked', false)
+              || exists(/databases/$(database)/documents/splits/$(splitId)/joins/$(request.auth.uid)));
+      }
+
+      // Removing someone: only the owner, one person at a time, never themselves,
+      // and that person goes on the "kicked" list so they can't rejoin.
+      function isKick() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return before.createdBy == request.auth.uid
+          && after.diff(before).affectedKeys().hasOnly(['members', 'kicked'])
+          && before.members.hasAll(after.members)
+          && after.members.size() == before.members.size() - 1
+          && before.createdBy in after.members
+          && after.get('kicked', []).hasAll(before.get('kicked', []))
+          && after.get('kicked', []).size() == before.get('kicked', []).size() + 1;
+      }
+
+      // Reporting: add exactly 1 to reportedCount and change nothing else.
+      function isReport() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reportedCount'])
+          && request.resource.data.reportedCount == resource.data.get('reportedCount', 0) + 1;
+      }
+
+      function isOwner() {
+        return signedIn() && get(/databases/$(database)/documents/splits/$(splitId)).data.createdBy == request.auth.uid;
+      }
+
+      // The split's password. Only the owner (and admins) can see it.
+      match /private/{docId} {
+        allow read, delete: if isAdmin() || isOwner();
+        allow create: if signedIn()
+          && getAfter(/databases/$(database)/documents/splits/$(splitId)).data.createdBy == request.auth.uid
+          && request.resource.data.password is string
+          && request.resource.data.password.size() > 0
+          && request.resource.data.password.size() <= 30;
+      }
+
+      // Joining a split with a password: you save your guess here, and it only
+      // goes through if it matches. Only the owner (and admins) can read these.
+      match /joins/{userId} {
+        allow create, update: if signedIn() && request.auth.uid == userId
+          && request.resource.data.password == get(/databases/$(database)/documents/splits/$(splitId)/private/lock).data.password;
+        allow read, delete: if isAdmin() || isOwner();
+      }
+    }
+  }
+}

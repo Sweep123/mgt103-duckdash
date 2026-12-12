@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuckDash · Meal Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="planner">
+
+<main>
+<section class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <h1>Your next <span class="squiggle">three days</span></h1>
+        <p>Click an empty slot to add a meal. Whatever you're missing goes on your list.</p>
+      </div>
+      <div class="planner-tools">
+        <div class="week-nav">
+          <button class="icon-btn" id="prevDays" aria-label="Previous 3 days"><i data-lucide="chevron-left"></i></button>
+          <span class="range-label" id="rangeLabel"></span>
+          <button class="icon-btn" id="nextDays" aria-label="Next 3 days"><i data-lucide="chevron-right"></i></button>
+        </div>
+        <button class="chip" id="todayBtn">Today</button>
+        <button class="btn" id="openCal"><i data-lucide="calendar-days"></i> Whole week</button>
+      </div>
+    </div>
+    <div class="mp">
+      <div class="card cal-wrap"><div class="cal cal3" id="cal"></div></div>
+      <div class="side">
+        <div class="card panel">
+          <div class="panel-head"><h3><i data-lucide="shopping-basket"></i> Shopping list</h3><a href="#" id="clearDone">Clear checked</a></div>
+          <div id="groceries"></div>
+        </div>
+        <div class="card panel">
+          <div class="panel-head"><h3><i data-lucide="circle-alert" style="color:#B87711"></i> Use these soon</h3><a href="#" data-open-kitchen>Edit kitchen</a></div>
+          <ul class="soon" id="useSoon"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- Recipe picker popup -->
+<div class="modal-bg" id="pickModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="modal-head">
+      <div><h2 id="pickTitle"></h2><p>Grouped by meal. In each group, stuff that uses what's about to go bad comes first.</p></div>
+      <button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <label class="search"><i data-lucide="search"></i><input id="pickSearch" placeholder="Search recipes" aria-label="Search recipes"></label>
+      <ul class="picker" id="pickList"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- Calendar popup: whole week or 4 weeks -->
+<div class="modal-bg" id="calModal">
+  <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="calTitle">
+    <div class="modal-head">
+      <div><h2 id="calTitle">The bigger picture</h2><p>Click a day to jump there.</p></div>
+      <button class="x" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="cal-toolbar">
+      <div class="seg" id="calMode">
+        <button class="active" data-mode="week">Week</button>
+        <button data-mode="month">4 weeks</button>
+      </div>
+      <div class="week-nav">
+        <button class="icon-btn" id="calPrev" aria-label="Previous"><i data-lucide="chevron-left"></i></button>
+        <span class="range-label" id="calLabel"></span>
+        <button class="icon-btn" id="calNext" aria-label="Next"><i data-lucide="chevron-right"></i></button>
+      </div>
+    </div>
+    <div class="modal-body" id="calBody"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="js/db.js"></script>
+<script src="js/common.js"></script>
+<script type="module" src="js/firebase.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/planner.js"></script>
+<script type="module" src="js/kitchen-live.js"></script>
+<script src="js/tour.js"></script>
+</body>
+</html>
+

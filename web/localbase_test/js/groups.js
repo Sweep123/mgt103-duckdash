@@ -147,7 +147,7 @@ $("sp-store").innerHTML = Object.entries(STORE_NAMES).map(([id, n]) => `<option 
 $("sp-spot").innerHTML = PICKUP_SPOTS.map(s => `<option>${s}</option>`).join("");
 $("sp-day").innerHTML = Array.from({ length: 7 }, (_, i) => {
   const d = addDays(new Date(), i);
-  return `<option value="${i}">${i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</option>`;
+  return `<option value="${i}">${i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}</option>`;
 }).join("");
 
 const parseTotal = () => parseFloat($("sp-total").value.replace(/[$,\s]/g, ""));

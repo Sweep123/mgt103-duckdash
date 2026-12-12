@@ -102,11 +102,27 @@ function renderPicker() {
     .filter(r => !q || r.name.toLowerCase().includes(q))
     .map(r => ({ r, uses: r.ingredients.filter(i => soon.has(i)) }))
     .sort((a, b) => b.uses.length - a.uses.length);
-  document.getElementById("pickList").innerHTML = rows.map(({ r, uses }) => `
+
+  const item = ({ r, uses }) => `
     <li><button data-recipe="${r.id}" class="${r.id === current ? "current" : ""}">
       <span class="food ${r.tint}">${icon(r.icon)}</span>
       <span><b>${r.name}${r.id === current ? " (planned)" : ""}</b><small>${r.minutes} min · ${r.cost ? `${money(r.cost)} a serving` : "free"}${uses.length ? ` · <em>uses your ${uses.map(i => ingName(i).toLowerCase()).join(", ")}</em>` : ""}</small></span>
-    </button></li>`).join("") || `<li class="muted" style="padding:8px">No recipes match.</li>`;
+    </button></li>`;
+
+  // One section per meal. The slot's own meal goes first, then the other two in day order.
+  const order = [target.meal, ...[0, 1, 2].filter(m => m !== target.meal)];
+  const html = order.map(m => {
+    const group = rows.filter(x => x.r.meal === m);
+    if (!group.length) return "";
+    const [label, ic] = MEALS[m];
+    return `<li class="picker-group${m === target.meal ? " this-slot" : ""}">
+      <h4>${icon(ic, "ic-sm")}${label} recipes${m === target.meal ? '<span class="tag">for this slot</span>' : ""}<small>${group.length}</small></h4>
+      <ul>${group.map(item).join("")}</ul>
+    </li>`;
+  }).join("");
+
+  document.getElementById("pickList").innerHTML = html || `<li class="muted" style="padding:8px">No recipes match.</li>`;
+  document.getElementById("pickList").scrollTop = 0;
   refreshIcons();
 }
 

@@ -551,3 +551,21 @@ button.add-card { font: inherit; width: 100%; }
   .rc-remove { width: 22px; height: 22px; top: 4px; right: 4px; }
   .cal .rc .rc-remove .lucide { width: 12px; height: 12px; }
 }
+
+/* Recipe picker: grouped by breakfast / lunch / dinner */
+.picker-group + .picker-group { margin-top: 10px; }
+.picker-group h4 {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--body); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--muted); background: var(--card); padding: 8px 6px 6px; border-bottom: 1.5px solid var(--line);
+}
+.picker-group.this-slot h4 { color: var(--forest); border-bottom-color: var(--forest); }
+.picker-group h4 .tag { text-transform: none; letter-spacing: 0; font-size: 12px; padding: 1px 7px; }
+.picker-group h4 small { margin-left: auto; font-weight: 600; letter-spacing: 0; }
+.picker-group ul { padding-top: 4px; }
+
+/* Store Rankings: link buttons */
+.top-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+a.store-row { text-decoration: none; }
+a.store-row:focus-visible { outline: 2px solid var(--forest); outline-offset: -2px; }

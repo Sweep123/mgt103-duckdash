@@ -1,14 +1,25 @@
 /* Store Rankings: category tabs, a big #1 card with a sample basket, then #2–#5 as a list.
  * Store names are real Hoboken-area stores; distances, prices and ratings are made up. */
 
+// url: the store's own website. Stores without one (left out) link to a Google Maps search instead.
 const STORES = {
-  shoprite: { name: "ShopRite of Hoboken", ini: "SR", color: "var(--fresh)", dist: "0.9 mi", walk: "18 min walk", hours: "Open till 11 PM", price: 1 },
-  hmart: { name: "H Mart, Jersey City", ini: "HM", color: "var(--forest)", dist: "2.6 mi", walk: "PATH + 6 min walk", hours: "Open till 10 PM", price: 1 },
-  acme: { name: "ACME, Washington St", ini: "AC", color: "#6E9A7E", dist: "0.5 mi", walk: "10 min walk", hours: "Open till 10 PM", price: 2 },
-  kings: { name: "Kings Food Market", ini: "KF", color: "#8A5A10", dist: "0.7 mi", walk: "14 min walk", hours: "Open till 9 PM", price: 3 },
+  shoprite: { name: "ShopRite of Hoboken", ini: "SR", color: "var(--fresh)", dist: "0.9 mi", walk: "18 min walk", hours: "Open till 11 PM", price: 1, url: "https://www.shoprite.com/" },
+  hmart: { name: "H Mart, Jersey City", ini: "HM", color: "var(--forest)", dist: "2.6 mi", walk: "PATH + 6 min walk", hours: "Open till 10 PM", price: 1, url: "https://www.hmart.com/" },
+  acme: { name: "ACME, Washington St", ini: "AC", color: "#6E9A7E", dist: "0.5 mi", walk: "10 min walk", hours: "Open till 10 PM", price: 2, url: "https://www.acmemarkets.com/" },
+  kings: { name: "Kings Food Market", ini: "KF", color: "#8A5A10", dist: "0.7 mi", walk: "14 min walk", hours: "Open till 9 PM", price: 3, url: "https://www.kingsfoodmarkets.com/" },
   farmboy: { name: "Hoboken Farmboy", ini: "FB", color: "var(--amber)", dist: "0.4 mi", walk: "8 min walk", hours: "Open till 9 PM", price: 2 },
-  market: { name: "Hoboken Farmers Market", ini: "FM", color: "var(--fresh-dark)", dist: "0.8 mi", walk: "16 min walk", hours: "Tuesdays, seasonal", price: 2 },
+  market: { name: "Hoboken Farmers Market", ini: "FM", color: "var(--fresh-dark)", dist: "0.8 mi", walk: "16 min walk", hours: "Tuesdays, seasonal", price: 2,
+    maps: "https://www.google.com/maps/place/Hoboken+Farmers'+Market/@40.7948941,-74.0962231,12z/data=!4m10!1m2!2m1!1sHoboken+Farmboy,+Hoboken+NJ!3m6!1s0x89c257401c4fd3d3:0xb1fe1fcfbe8aa8cd!8m2!3d40.7419013!4d-74.0314331!15sChtIb2Jva2VuIEZhcm1ib3ksIEhvYm9rZW4gTkqSAQ5mYXJtZXJzX21hcmtldOABAA!16s%2Fg%2F11f6kxdfly?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D" },
 };
+
+// Where a store's link goes, and what to call it.
+// url = its own website; maps = an exact Google Maps place; otherwise a Maps search.
+function storeLink(s) {
+  if (s.url) return { href: s.url, label: "Visit website", icon: "external-link" };
+  if (s.maps) return { href: s.maps, label: "Open in Maps", icon: "map" };
+  const q = encodeURIComponent(`${s.name.split(",")[0]}, Hoboken NJ`);
+  return { href: `https://www.google.com/maps/search/?api=1&query=${q}`, label: "Open in Maps", icon: "map" };
+}
 
 // Each category: note, then ranked entries [storeKey, rating, reviews, one-line highlight]
 // The #1 entry also gets a "why" line and a sample basket.
@@ -60,6 +71,7 @@ function renderStores(key) {
   const cat = RANKINGS[key];
   const [topKey, topRating, topReviews] = cat.list[0];
   const top = STORES[topKey];
+  const topLink = storeLink(top);
   const total = cat.basket.reduce((sum, row) => sum + parseFloat(row[2].slice(1)), 0);
 
   document.getElementById("storeNote").textContent = cat.note;
@@ -75,7 +87,10 @@ function renderStores(key) {
           <span>${icon("map-pin", "ic-sm")}${top.dist} from Howe Center · ${top.walk}</span>
           <span>${icon("clock", "ic-sm")}${top.hours}</span>
         </div>
-        <a class="link-arrow" href="groups.html">Splits from here ${icon("arrow-right", "ic-sm")}</a>
+        <div class="top-actions">
+          <a class="btn sm" href="${topLink.href}" target="_blank" rel="noopener noreferrer">${icon(topLink.icon, "ic-sm")} ${topLink.label}</a>
+          <a class="link-arrow" href="groups.html">Splits from here ${icon("arrow-right", "ic-sm")}</a>
+        </div>
       </div>
       <div class="basket">
         <h4>A typical basket here</h4>
@@ -89,14 +104,15 @@ function renderStores(key) {
 
   document.getElementById("stores").innerHTML = cat.list.slice(1).map(([k, rating, reviews, note], i) => {
     const s = STORES[k];
-    return `<div class="store-row" data-toast="Store page would open here">
+    const link = storeLink(s);
+    return `<a class="store-row" href="${link.href}" target="_blank" rel="noopener noreferrer" title="${link.label}: ${s.name}">
       <span class="rk">${i + 2}</span>
       <span class="slogo" style="background:${s.color}">${s.ini}</span>
       <div><h3>${s.name}</h3><div class="sub"><b>${note}</b> · ${s.dist}</div></div>
       <span class="rating rating-col">${stars(rating)} ${rating} <small>(${reviews})</small></span>
       ${priceLevel(s.price)}
-      <span class="chev">${icon("chevron-right", "ic-sm")}</span>
-    </div>`;
+      <span class="chev" aria-label="${link.label}">${icon(link.icon, "ic-sm")}</span>
+    </a>`;
   }).join("");
 
   refreshIcons();

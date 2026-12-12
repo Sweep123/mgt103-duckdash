@@ -15,12 +15,13 @@
     },
     {
       "name": "duckdash-app",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "python",
       "runtimeArgs": [
-        "--prefix",
-        "web/app",
-        "run",
-        "dev"
+        "-m",
+        "http.server",
+        "5174",
+        "--directory",
+        "web/app"
       ],
       "port": 5174
     },
